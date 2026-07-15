@@ -1,0 +1,27 @@
+# Elasticsearch 發行版與壓縮檔（start-es.bat 會自動下載，不進版控）
+scripts/elasticsearch-*/
+*.zip
+
+# Maven build
+spring-app/target/
+
+# 上傳的檔案與 ES 資料
+spring-app/uploads/
+uploads/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# Claude Code 本機設定
+.claude/settings.local.json
+
+# 日誌與 OS 雜項
+*.log
+Thumbs.db
+.DS_Store
