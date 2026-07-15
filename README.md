@@ -114,6 +114,7 @@ dms/
   2) 重啟 ES，並調整 Spring 啟動時建立 mapping 的 analyzer（見 `EsService.ensureIndex`）。
 
 ## 常見問題
+- **系統預設 Java 不是 17+**：`run-app.bat` 會依序找 `APP_JAVA_HOME` 環境變數 → `scripts\java-home.local.txt`（第一行寫 JDK 路徑，此檔不進版控）→ 系統 `JAVA_HOME` → PATH 上的 java，版本低於 17 會擋下並提示。用前兩種方式即可指定 JDK，不必改系統設定。
 - **ES 佔用太多記憶體**：修改 `elasticsearch-9.1.2\config\jvm.options`，將 `-Xms`/`-Xmx` 調為 `512m`。
 - **無法自動下載 ES**：手動下載官方 zip 置於 `scripts` 目錄，檔名 `elasticsearch-9.1.2-windows-x86_64.zip`，再跑 `start-es.bat`。
 - **8080/9200 被佔用**：自行修改 `application.yml` 或 `start-es.bat` 中的設定/參數。

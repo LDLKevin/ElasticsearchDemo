@@ -18,6 +18,9 @@ uploads/
 .classpath
 .factorypath
 
+# 本機 JDK 路徑設定（每台機器不同）
+scripts/java-home.local.txt
+
 # Claude Code 本機設定
 .claude/settings.local.json
 

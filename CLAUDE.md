@@ -33,7 +33,7 @@ mvnw.cmd package
 
 There is no lint setup and currently no test code.
 
-On this machine the default `java`/`JAVA_HOME` is 1.8; the app needs Java 21. `run-app.bat` sets `JAVA_HOME` to the STS-bundled JDK 21 (`D:\IDE\sts-4.30.0.RELEASE\plugins\org.eclipse.justj.openjdk.hotspot.jre.full.win32.x86_64_21.0.6.v20250130-0529\jre`) — do the same when invoking Maven directly.
+On this machine the default `java`/`JAVA_HOME` is 1.8; the app needs Java 17+. `run-app.bat` resolves a JDK in this order: `APP_JAVA_HOME` env var → `scripts/java-home.local.txt` (gitignored, first line = JDK path; on this machine it points to the STS-bundled JDK 21) → system `JAVA_HOME` → `java` on PATH, and refuses to start on anything below 17. When invoking Maven directly, set `JAVA_HOME` to the path in `scripts/java-home.local.txt`. Keep .bat files ASCII-only with CRLF line endings — cmd parses them in the system codepage (CP950 here), so UTF-8 Chinese text corrupts the script.
 
 ## ES version
 
