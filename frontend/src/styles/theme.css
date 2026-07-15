@@ -1,0 +1,83 @@
+/* ===== 全域主題:長榮綠 (Evergreen Green) ===== */
+:root {
+  /* 品牌色階 */
+  --eg-green: #007a53;
+  --eg-green-dark: #006142;
+  --eg-green-deeper: #073f2d;
+  --eg-green-ink: #123f33;
+  --eg-bg: #f3f6f4;
+  --eg-card-border: #e4ebe7;
+
+  /* 覆蓋 Element Plus 主色 */
+  --el-color-primary: var(--eg-green);
+  --el-color-primary-light-3: #4da287;
+  --el-color-primary-light-5: #80bda9;
+  --el-color-primary-light-7: #b3d7cb;
+  --el-color-primary-light-8: #cce4dd;
+  --el-color-primary-light-9: #e6f2ee;
+  --el-color-primary-dark-2: var(--eg-green-dark);
+
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 6px;
+  --el-font-family: "Segoe UI", "Microsoft JhengHei", "Noto Sans TC",
+    -apple-system, "PingFang TC", sans-serif;
+
+  --el-text-color-primary: #23312b;
+  --el-text-color-regular: #45544d;
+}
+
+html, body, #app { height: 100%; margin: 0; }
+body {
+  font-family: var(--el-font-family);
+  background: var(--eg-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Element Plus 元件微調 ===== */
+.el-card {
+  border-radius: 12px;
+  border: 1px solid var(--eg-card-border);
+  --el-card-padding: 20px;
+}
+.el-card.is-hover-shadow:hover {
+  box-shadow: 0 6px 20px rgba(7, 63, 45, 0.1);
+}
+
+.el-dialog { border-radius: 14px; }
+.el-dialog__title { font-weight: 600; }
+
+.el-button { font-weight: 500; }
+.el-button--primary {
+  --el-button-hover-bg-color: var(--eg-green-dark);
+  --el-button-hover-border-color: var(--eg-green-dark);
+}
+
+.el-table {
+  --el-table-header-bg-color: #eef4f1;
+  --el-table-header-text-color: #33544a;
+  --el-table-row-hover-bg-color: #f2f8f5;
+  --el-table-border-color: #e9efec;
+}
+.el-table th.el-table__cell { font-weight: 600; }
+
+.el-pagination { --el-pagination-hover-color: var(--eg-green); }
+
+.el-tree {
+  --el-tree-node-hover-bg-color: #eef4f1;
+  background: transparent;
+}
+.el-tree-node.is-current > .el-tree-node__content {
+  background: var(--el-color-primary-light-9);
+  color: var(--eg-green-dark);
+  font-weight: 600;
+  border-radius: 6px;
+}
+.el-tree-node__content { border-radius: 6px; }
+
+.el-upload-dragger { border-radius: 10px; }
+
+/* 捲軸 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c4d2cb; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #a8bcb2; }
+::-webkit-scrollbar-track { background: transparent; }

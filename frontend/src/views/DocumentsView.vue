@@ -1,9 +1,9 @@
 <template>
-  <el-container class="docs-page">
+  <div class="docs-page">
     <!-- 左側分類樹 -->
-    <el-aside width="240px" class="cat-aside">
+    <aside class="cat-aside">
       <div class="cat-head">
-        <span>分類</span>
+        <span><el-icon class="head-icon"><FolderOpened /></el-icon>分類</span>
         <el-button link type="primary" :icon="Plus" @click="openAddCategory">新增</el-button>
       </div>
       <el-tree :data="categoryTree" node-key="id" :props="{ label: 'name' }"
@@ -20,13 +20,13 @@
           </div>
         </template>
       </el-tree>
-    </el-aside>
+    </aside>
 
-    <el-main class="docs-main">
+    <section class="docs-main">
       <!-- 篩選與上傳 -->
       <div class="toolbar">
-        <el-input v-model="filter.filename" placeholder="檔名關鍵字" clearable style="width: 200px"
-                  @change="load(0)" />
+        <el-input v-model="filter.filename" placeholder="檔名關鍵字" clearable style="width: 220px"
+                  :prefix-icon="Search" @change="load(0)" />
         <el-select v-model="filter.tag" placeholder="標籤" clearable style="width: 160px"
                    @change="load(0)">
           <el-option v-for="t in allTags" :key="t" :label="t" :value="t" />
@@ -69,10 +69,11 @@
         </el-table-column>
       </el-table>
 
-      <el-pagination class="pager" layout="total, prev, pager, next" :total="Number(pageData.total)"
+      <el-pagination class="pager" background layout="total, prev, pager, next"
+                     :total="Number(pageData.total)"
                      :page-size="size" :current-page="page + 1"
                      @current-change="(p) => load(p - 1)" />
-    </el-main>
+    </section>
 
     <UploadDialog v-if="uploadVisible" :categories="categories" :all-tags="allTags"
                   :default-category="filter.categoryId"
@@ -80,13 +81,13 @@
     <VersionsDialog v-if="versionsDoc" :doc="versionsDoc"
                     @close="versionsDoc = null" @changed="load(page)" />
     <PdfPreview v-if="preview" :doc="preview" @close="preview = null" />
-  </el-container>
+  </div>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus, Edit, Delete, Upload } from '@element-plus/icons-vue'
+import { Plus, Edit, Delete, Upload, Search, FolderOpened } from '@element-plus/icons-vue'
 import {
   listDocuments, deleteDocument, listCategories, createCategory, renameCategory,
   deleteCategory, listTags, downloadFile, formatSize, formatTime
@@ -186,17 +187,36 @@ async function removeCategory(node) {
 </script>
 
 <style scoped>
-.docs-page { height: 100%; }
-.cat-aside { border-right: 1px solid var(--el-border-color-light); padding-right: 12px; }
-.cat-head { display: flex; align-items: center; justify-content: space-between;
-  font-weight: 600; margin-bottom: 8px; }
+.docs-page {
+  display: flex; gap: 20px; align-items: flex-start;
+  max-width: 1440px; margin: 0 auto;
+}
+
+.cat-aside {
+  width: 240px; flex-shrink: 0;
+  background: #fff; border: 1px solid var(--eg-card-border);
+  border-radius: 12px; padding: 16px 12px;
+  box-shadow: 0 1px 4px rgba(7, 63, 45, 0.05);
+}
+.cat-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 600; color: var(--eg-green-ink);
+  margin: 0 4px 10px;
+}
+.cat-head .head-icon { margin-right: 6px; color: var(--eg-green); vertical-align: -2px; }
 .cat-node { display: flex; align-items: center; justify-content: space-between; flex: 1;
   padding-right: 4px; }
 .cat-node .cat-ops { display: none; }
 .cat-node:hover .cat-ops { display: inline-flex; }
-.docs-main { padding: 0 0 0 16px; }
-.toolbar { display: flex; gap: 12px; margin-bottom: 12px; }
+
+.docs-main {
+  flex: 1; min-width: 0;
+  background: #fff; border: 1px solid var(--eg-card-border);
+  border-radius: 12px; padding: 20px;
+  box-shadow: 0 1px 4px rgba(7, 63, 45, 0.05);
+}
+.toolbar { display: flex; gap: 12px; margin-bottom: 16px; }
 .toolbar .spacer { flex: 1; }
-.pager { margin-top: 12px; justify-content: flex-end; }
+.pager { margin-top: 16px; justify-content: flex-end; }
 .mr4 { margin-right: 4px; }
 </style>
