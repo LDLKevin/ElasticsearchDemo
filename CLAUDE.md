@@ -4,52 +4,48 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A no-Docker Windows demo of file search on Elasticsearch: upload a file → Apache Tika extracts text → index into ES → search with highlighting. Three parts:
+A document management system (DMS): upload → Tika text extraction → Elasticsearch indexing → full-text search with highlighting. Three parts:
 
-- `spring-app/` — Spring Boot 3.3 (Java 21) Maven backend, REST API on port 8080
-- `web/index.html` — single static test page (open directly in a browser; calls `http://localhost:8080/api`)
-- `scripts/` — .bat scripts to download/start/stop a local single-node Elasticsearch 9.1.2 (security disabled) on port 9200, plus extracted ES distributions (`elasticsearch-9.1.2/`, and a leftover `elasticsearch-8.13.4/` — vendored binaries, do not edit or search these)
+- `spring-app/` — Spring Boot 3.3 (Java 21) backend on port 8080; Oracle for metadata (source of truth), pluggable file storage (local disk or FTP), ES for the search index (derived, rebuildable)
+- `frontend/` — Vue 3 + Vite + Element Plus SPA on port 5173 (dev proxy forwards `/api` to 8080)
+- `scripts/` — .bat launchers plus the extracted ES 9.1.2 distribution (vendored binaries — do not edit or search `scripts/elasticsearch-*/`)
 
 Docs and UI text are in Traditional Chinese.
 
 ## Commands
 
-Run Elasticsearch first, then the app (both from repo root):
-
 ```bat
-scripts\start-es.bat     REM downloads ES if missing, disables security, starts it
-scripts\run-app.bat      REM cd spring-app && mvnw spring-boot:run
-scripts\stop-es.bat      REM kills the ES console window by title
+scripts\start-es.bat        REM Elasticsearch 9.1.2 on :9200
+scripts\run-app.bat         REM backend on :8080 (resolves JDK, see below)
+scripts\run-frontend.bat    REM Vite dev server on :5173
 ```
 
-Direct Maven usage (from `spring-app/`):
-
-```bat
-mvnw.cmd spring-boot:run
-mvnw.cmd test
-mvnw.cmd test -Dtest=ClassName#methodName   REM single test
-mvnw.cmd package
-```
+Backend directly (from `spring-app/`): `mvnw.cmd spring-boot:run`, `mvnw.cmd test -Dtest=Class#method`. After changing pom compiler flags run `mvnw.cmd clean` — incremental compile won't pick them up.
+Frontend (from `frontend/`): `npm run dev`, `npm run build`.
 
 There is no lint setup and currently no test code.
 
-On this machine the default `java`/`JAVA_HOME` is 1.8; the app needs Java 17+. `run-app.bat` resolves a JDK in this order: `APP_JAVA_HOME` env var → `scripts/java-home.local.txt` (gitignored, first line = JDK path; on this machine it points to the STS-bundled JDK 21) → system `JAVA_HOME` → `java` on PATH, and refuses to start on anything below 17. When invoking Maven directly, set `JAVA_HOME` to the path in `scripts/java-home.local.txt`. Keep .bat files ASCII-only with CRLF line endings — cmd parses them in the system codepage (CP950 here), so UTF-8 Chinese text corrupts the script.
+## Machine-local files (gitignored, required to run)
 
-## ES version
-
-Everything is aligned on Elasticsearch **9.1.2**: the version in `scripts/start-es.bat`/`stop-es.bat`, the extracted distribution in `scripts/`, and the `elasticsearch-java` client in `spring-app/pom.xml`. When bumping the ES version, update all three together (the stop script matches the ES console window by a version-containing title).
+- `spring-app/src/main/resources/application-local.yml` — Oracle datasource credentials, `dms.auth.user-table`, storage root (currently `D:/upload`). The app defaults to profile `local` and fails at startup without it.
+- `scripts/java-home.local.txt` — path to a JDK 17+ (this machine's default java is 1.8). `run-app.bat` resolves: `APP_JAVA_HOME` env → this file → `JAVA_HOME` → PATH, and rejects < 17.
 
 ## Architecture
 
-All backend code is in `spring-app/src/main/java/demo/esfilesearch/` (~6 small files). The flow:
+Backend packages under `demo.dms`: `controller` → `service` → (`repository` for Oracle, `search/EsService` for ES, `storage/StorageService` for files). Key flows:
 
-1. `ApiController` (`/api/upload`, `/api/search`, `@CrossOrigin`) →
-2. `FileService.saveAndExtract` — saves the upload to `./uploads` (relative to where the app runs) as `{uuid}_{originalName}`, detects MIME and extracts text with Tika, returns a `Doc` record →
-3. `EsService.indexDoc` — indexes into the `docs` index and force-refreshes so results are immediately searchable.
+- **Upload** (`DocumentService.upload`): Oracle rows (Document + DocumentVersion, `@Transactional`) → `StorageService.store` at `{docId}/v{n}_{filename}` → Tika extract → ES index. ES failure doesn't fail the upload; the doc gets `indexStatus=PENDING` and `POST /api/admin/reindex` repairs it.
+- **Search** (`SearchService`): ES query (multi-match on text+filename, keyword filters for category/tags, HTML-encoded highlight) then joins hits back to Oracle metadata; deleted docs are filtered out.
+- **Versioning**: only the current version's text lives in ES; old versions remain downloadable via `DocumentVersion.storagePath`.
+- **Delete** is a soft delete (status=DELETED) plus ES doc removal; files stay in storage.
+- **Auth**: `AuthService` interface; the dev impl (`UserIdOnlyAuthService`) checks USER_ID existence via JdbcTemplate (no password check) and issues a JWT (`JwtService`, HS256). `JwtAuthFilter` + `SecurityConfig` protect everything except `/api/auth/**`. `Authentication#getName()` is the user id in controllers.
+- ES index `dms-docs` is created once at startup (`EsService.ensureIndex`); mapping changes require `POST /api/admin/reindex` (drops and rebuilds from Oracle + storage).
+- Frontend: JWT lives in Pinia + localStorage; `api/http.js` attaches it and redirects to login on 401. Preview/download fetch blobs via axios (iframes can't carry the Authorization header) and use object URLs.
 
-Key behaviors that span files:
+## Gotchas that cost time before
 
-- `EsService.ensureIndex` (`@PostConstruct`) creates the `docs` index with an inline JSON mapping **only if it doesn't exist** — changing the mapping requires deleting the index or reindexing; restarting the app is not enough. This is also where the README says to switch the analyzer if the IK Chinese-tokenizer plugin is installed.
-- Search is a bool/should multi-match over `text` and `filename` with `<mark>` highlighting on `text`; the controller flattens hits into `{id, score, filename, path, mime, snippet}` for the frontend.
-- Configuration lives in `application.yml` (`elasticsearch.hosts`, `elasticsearch.index`, `app.upload-dir`, server port). The ES client is a plain `ElasticsearchClient` bean built in `EsConfig` — no Spring Data.
-- The frontend has the API base URL hardcoded as `http://localhost:8080/api`; changing the server port means updating `web/index.html` too.
+- **MUI0USER is a PUBLIC SYNONYM** for `FUI0.FUI0_USER`. Never map it as a JPA entity: `ddl-auto=update` will create an empty local table in the connected schema that shadows the synonym (this happened; auth queries the real table via `dms.auth.user-table` and JdbcTemplate instead).
+- The Oracle DB charset is ZHT16MSWIN950 — the `orai18n` dependency is required or connections fail with ORA-17056.
+- This project uses the Spring Boot BOM, **not** `spring-boot-starter-parent`, so `-parameters` is enabled manually in maven-compiler-plugin (Spring 6.1 needs it for `@RequestParam` name inference) and the spring-boot-maven-plugin version must stay pinned.
+- Keep .bat files ASCII-only with CRLF line endings — cmd parses them in the system codepage (CP950 here), so UTF-8 Chinese text corrupts the script.
+- When testing APIs from Git Bash, pass Chinese JSON via `--data-binary @file.json` (UTF-8 file), not inline `-d` — the shell mangles it to CP950.

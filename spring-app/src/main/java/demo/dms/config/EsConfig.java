@@ -1,5 +1,4 @@
-
-package demo.esfilesearch.config;
+package demo.dms.config;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;

@@ -1,10 +1,32 @@
-
 server:
   port: 8080
 
-app:
-  upload-dir: ./uploads
+spring:
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  jpa:
+    open-in-view: false
 
 elasticsearch:
   hosts: http://localhost:9200
-  index: docs
+  index: dms-docs
+
+dms:
+  jwt:
+    # dev 用預設值；正式環境以環境變數 DMS_JWT_SECRET 覆蓋（至少 32 bytes）
+    secret: ${DMS_JWT_SECRET:dms-dev-secret-key-please-change-in-production-0123456789}
+    expire-hours: 8
+  storage:
+    # local 或 ftp
+    type: local
+    local-root: ./uploads
+    ftp:
+      host: ${DMS_FTP_HOST:}
+      port: ${DMS_FTP_PORT:21}
+      username: ${DMS_FTP_USER:}
+      password: ${DMS_FTP_PASSWORD:}
+      base-dir: ${DMS_FTP_BASE_DIR:/dms}

@@ -21,6 +21,9 @@ uploads/
 # 本機 JDK 路徑設定（每台機器不同）
 scripts/java-home.local.txt
 
+# 本機開發設定（含 DB 連線等機敏資訊）
+spring-app/src/main/resources/application-local.yml
+
 # Claude Code 本機設定
 .claude/settings.local.json
 

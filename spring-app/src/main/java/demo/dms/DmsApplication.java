@@ -1,12 +1,11 @@
-
-package demo.esfilesearch;
+package demo.dms;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class EsFileSearchApplication {
+public class DmsApplication {
     public static void main(String[] args) {
-        SpringApplication.run(EsFileSearchApplication.class, args);
+        SpringApplication.run(DmsApplication.class, args);
     }
 }
