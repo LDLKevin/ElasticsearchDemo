@@ -62,6 +62,20 @@ public class DocumentService {
     /** 檔案內容 + metadata，供下載/預覽串流。 */
     public record FileContent(InputStream stream, String filename, String mime, Long sizeBytes) {}
 
+    /** 純文字預覽的長度上限(字元)。 */
+    private static final int TEXT_PREVIEW_LIMIT = 50_000;
+
+    /** 即時 Tika 抽文字供前端純文字預覽(不支援版面渲染的格式 fallback 用)。 */
+    public String extractText(String id, Integer version) throws IOException {
+        FileContent fc = openFile(id, version);
+        byte[] bytes;
+        try (InputStream in = fc.stream()) {
+            bytes = in.readAllBytes();
+        }
+        String text = extraction.extract(bytes, fc.filename());
+        return text.length() > TEXT_PREVIEW_LIMIT ? text.substring(0, TEXT_PREVIEW_LIMIT) : text;
+    }
+
     /** 首頁統計卡片與分類文件數。 */
     public StatsDto stats() {
         Instant weekStart = LocalDate.now(ZoneId.systemDefault())

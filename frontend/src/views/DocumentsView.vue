@@ -130,7 +130,7 @@
                   @close="uploadVisible = false" @uploaded="onUploaded" />
     <VersionsDialog v-if="versionsDoc" :doc="versionsDoc"
                     @close="versionsDoc = null" @changed="load(page)" />
-    <PdfPreview v-if="preview" :doc="preview" @close="preview = null" />
+    <FilePreview v-if="preview" :doc="preview" @close="preview = null" />
   </div>
 </template>
 
@@ -144,7 +144,7 @@ import {
 } from '../api/dms'
 import UploadDialog from '../components/UploadDialog.vue'
 import VersionsDialog from '../components/VersionsDialog.vue'
-import PdfPreview from '../components/PdfPreview.vue'
+import FilePreview from '../components/FilePreview.vue'
 
 const categories = ref([])
 const allTags = ref([])

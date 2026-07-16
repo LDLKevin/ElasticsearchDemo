@@ -56,14 +56,14 @@
                    layout="prev, pager, next" :total="Number(result.total)" :page-size="size"
                    :current-page="page + 1" @current-change="(p) => doSearch(p - 1)" />
 
-    <PdfPreview v-if="preview" :doc="preview" @close="preview = null" />
+    <FilePreview v-if="preview" :doc="preview" @close="preview = null" />
   </div>
 </template>
 
 <script setup>
 import { onMounted, ref } from 'vue'
 import { search, listCategories, listTags, downloadFile, formatTime } from '../api/dms'
-import PdfPreview from '../components/PdfPreview.vue'
+import FilePreview from '../components/FilePreview.vue'
 
 const q = ref('')
 const categoryId = ref(null)

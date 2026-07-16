@@ -10,6 +10,11 @@ export const getDocument = (id) => http.get(`/documents/${id}`).then((r) => r.da
 
 export const getDocStats = () => http.get('/documents/stats').then((r) => r.data)
 
+export const getDocText = (id, version) =>
+  http
+    .get(`/documents/${id}/text`, { params: version ? { version } : {} })
+    .then((r) => r.data.text)
+
 export const uploadDocument = (file, categoryId, tags) => {
   const form = new FormData()
   form.append('file', file)

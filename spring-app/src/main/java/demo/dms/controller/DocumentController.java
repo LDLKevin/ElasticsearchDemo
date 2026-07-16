@@ -77,6 +77,12 @@ public class DocumentController {
         return stream(documentService.openFile(id, version), true);
     }
 
+    @GetMapping("/{id}/text")
+    public Map<String, Object> text(@PathVariable String id,
+                                    @RequestParam(required = false) Integer version) throws IOException {
+        return Map.of("text", documentService.extractText(id, version));
+    }
+
     @DeleteMapping("/{id}")
     public Map<String, Object> delete(@PathVariable String id) {
         documentService.delete(id);
