@@ -2,6 +2,9 @@
 @echo off
 setlocal enabledelayedexpansion
 
+REM Anchor to this script's folder so double-click / any cwd both work
+cd /d "%~dp0"
+
 REM === Config ===
 set ES_VERSION=9.1.2
 set ES_ZIP=elasticsearch-%ES_VERSION%-windows-x86_64.zip

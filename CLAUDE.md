@@ -49,3 +49,6 @@ Backend packages under `demo.dms`: `controller` → `service` → (`repository` 
 - This project uses the Spring Boot BOM, **not** `spring-boot-starter-parent`, so `-parameters` is enabled manually in maven-compiler-plugin (Spring 6.1 needs it for `@RequestParam` name inference) and the spring-boot-maven-plugin version must stay pinned.
 - Keep .bat files ASCII-only with CRLF line endings — cmd parses them in the system codepage (CP950 here), so UTF-8 Chinese text corrupts the script.
 - When testing APIs from Git Bash, pass Chinese JSON via `--data-binary @file.json` (UTF-8 file), not inline `-d` — the shell mangles it to CP950.
+- This machine sets `NoDefaultCurrentDirectoryInExePath=1` system-wide: cmd will NOT find executables via the current directory, so .bat scripts must call sibling scripts with an explicit path (`call .\mvnw.cmd`, not `call mvnw.cmd`) or they fail with "is not recognized".
+- No direct internet access: Maven wrapper / ES downloads time out. Maven must resolve from the local cache (`~/.m2/wrapper/dists`, `~/.m2/repository`); if `maven-wrapper.properties` points at an uncached version, copy an existing extracted dist into the hash dir the wrapper creates.
+- The backend fails at startup if Elasticsearch isn't running (EsService.ensureIndex is an init method) — start ES first.

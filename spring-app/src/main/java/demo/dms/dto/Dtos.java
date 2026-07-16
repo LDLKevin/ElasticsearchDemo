@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /** API 傳輸物件集中定義。 */
 public final class Dtos {
@@ -25,6 +26,10 @@ public final class Dtos {
     public record DocumentDetailDto(DocumentDto document, List<VersionDto> versions) {}
 
     public record PageDto<T>(long total, int page, int size, List<T> items) {}
+
+    /** 文件統計:全部/本週上傳/待重建索引 + 各分類文件數(key=categoryId,未分類為空字串)。 */
+    public record StatsDto(long total, long weekUploads, long pendingIndex,
+                           Map<String, Long> categoryCounts) {}
 
     public record SearchHitDto(
             String id, String filename, String mime,

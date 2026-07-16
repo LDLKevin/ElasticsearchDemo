@@ -62,10 +62,18 @@ echo [APP] Using Java !JAVA_MAJOR! ^(JAVA_HOME=%JAVA_HOME%^)
 cd /d "%~dp0\..\spring-app"
 
 REM Prefer mvnw.cmd, else mvn
+REM NOTE: use an explicit .\ path -- this machine sets NoDefaultCurrentDirectoryInExePath,
+REM so cmd will NOT find mvnw.cmd via the current directory.
 if exist mvnw.cmd (
-  call mvnw.cmd -q spring-boot:run
+  call .\mvnw.cmd -q spring-boot:run
 ) else (
-  mvn -q -DskipTests spring-boot:run
+  call mvn -q -DskipTests spring-boot:run
+)
+
+if errorlevel 1 (
+  echo.
+  echo [APP] Backend exited with an error. See messages above.
+  pause
 )
 
 endlocal

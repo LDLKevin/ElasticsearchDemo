@@ -1,11 +1,14 @@
 <template>
   <div class="search-page">
-    <div class="search-panel">
-      <div class="panel-title">
-        <el-icon :size="18"><Search /></el-icon>
-        <span>全文搜尋</span>
-        <span class="panel-sub">搜尋文件內文與檔名</span>
+    <!-- 頁首 -->
+    <div class="page-head">
+      <div class="titles">
+        <div class="t">全文搜尋</div>
+        <div class="s">搜尋文件內文與檔名，支援分類與標籤篩選</div>
       </div>
+    </div>
+
+    <div class="search-panel eg-card">
       <div class="bar">
         <el-input v-model="q" size="large" placeholder="輸入關鍵字搜尋文件內文與檔名…" clearable
                   @keyup.enter="doSearch(0)">
@@ -27,11 +30,12 @@
 
     <div v-if="result" class="meta">共 <b>{{ result.total }}</b> 筆結果</div>
 
-    <div v-for="h in result?.hits || []" :key="h.id" class="hit">
+    <div v-for="h in result?.hits || []" :key="h.id" class="hit eg-card">
       <div class="hit-head">
+        <span class="file-icon"><el-icon :size="15"><Document /></el-icon></span>
         <span class="name" @click="preview = h">{{ h.filename }}</span>
-        <el-tag v-if="h.categoryName" size="small" effect="light">{{ h.categoryName }}</el-tag>
-        <el-tag v-for="t in h.tags" :key="t" size="small" type="info" effect="plain">{{ t }}</el-tag>
+        <span v-if="h.categoryName" class="cat-pill">{{ h.categoryName }}</span>
+        <span v-for="t in h.tags" :key="t" class="tag-pill">{{ t }}</span>
         <span class="score">相關度 {{ h.score?.toFixed(2) }}</span>
       </div>
       <!-- 後端 highlight 已做 HTML encode，只保留 <mark> -->
@@ -40,8 +44,8 @@
         <el-icon><User /></el-icon>{{ h.uploader }}
         <el-icon class="ml12"><Clock /></el-icon>{{ formatTime(h.uploadedAt) }}
         <span class="ops">
-          <el-button link type="primary" @click="preview = h">預覽</el-button>
-          <el-button link type="primary" @click="downloadFile(h.id, null, h.filename)">下載</el-button>
+          <a @click="preview = h">預覽</a>
+          <a @click="downloadFile(h.id, null, h.filename)">下載</a>
         </span>
       </div>
     </div>
@@ -92,55 +96,57 @@ async function doSearch(p) {
 <style scoped>
 .search-page { max-width: 920px; margin: 0 auto; }
 
-.search-panel {
-  background: #fff; border: 1px solid var(--eg-card-border);
-  border-radius: 12px; padding: 20px;
-  box-shadow: 0 1px 4px rgba(7, 63, 45, 0.05);
-  margin-bottom: 20px;
-}
-.panel-title {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 16px; font-weight: 700; color: var(--eg-green-ink);
-  margin-bottom: 14px;
-}
-.panel-title .el-icon { color: var(--eg-green); }
-.panel-sub { font-size: 12px; font-weight: 400; color: var(--el-text-color-secondary); }
+.search-panel { padding: 18px; margin-bottom: 20px; }
 
 .bar { display: flex; gap: 12px; }
 .bar .el-input { flex: 1; }
 .filters { display: flex; gap: 12px; margin-top: 12px; }
 
-.meta { color: var(--el-text-color-secondary); font-size: 13px; margin-bottom: 10px; }
-.meta b { color: var(--eg-green-dark); }
+.meta { color: var(--eg-text-secondary); font-size: 13px; margin-bottom: 10px; }
+.meta b { color: var(--eg-primary); }
 
 .hit {
-  background: #fff; border: 1px solid var(--eg-card-border);
-  border-left: 3px solid transparent;
-  border-radius: 10px; padding: 16px 18px;
-  margin-bottom: 12px;
-  transition: box-shadow 0.2s, border-left-color 0.2s;
+  padding: 16px 18px; margin-bottom: 12px;
+  transition: box-shadow 0.2s;
 }
-.hit:hover {
-  box-shadow: 0 6px 18px rgba(7, 63, 45, 0.1);
-  border-left-color: var(--eg-green);
-}
+.hit:hover { box-shadow: 0 6px 18px rgba(12, 53, 42, 0.10); }
+
 .hit-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
-.hit-head .name {
-  font-weight: 600; color: var(--eg-green-dark); cursor: pointer;
+.file-icon {
+  width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0;
+  background: var(--eg-accent-bg); color: var(--eg-primary);
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.hit-head .name:hover { text-decoration: underline; }
-.hit-head .score { margin-left: auto; color: var(--el-text-color-secondary); font-size: 12px; }
-.snippet { line-height: 1.8; color: var(--el-text-color-regular); font-size: 14px; }
+.hit-head .name { font-weight: 500; color: var(--eg-ink); cursor: pointer; }
+.hit-head .name:hover { color: var(--eg-primary); }
+.hit-head .score { margin-left: auto; color: var(--eg-text-muted); font-size: 12px; }
+
+.cat-pill {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  border: 1px solid var(--eg-tag-border); border-radius: 10px;
+  color: var(--eg-tag-text); font-size: 12px;
+}
+.tag-pill {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 8px;
+  background: var(--eg-accent-bg); border-radius: 10px;
+  color: var(--eg-tag-text); font-size: 12px;
+}
+
+.snippet { line-height: 1.8; color: var(--eg-text-secondary); font-size: 14px; }
 .snippet :deep(mark) {
   background: #ffe58f;
   color: inherit;
   padding: 0 3px; border-radius: 3px;
 }
+
 .hit-meta {
-  margin-top: 10px; font-size: 12px; color: var(--el-text-color-secondary);
+  margin-top: 10px; font-size: 12px; color: var(--eg-text-muted);
   display: flex; align-items: center; gap: 4px;
 }
 .hit-meta .ml12 { margin-left: 12px; }
-.hit-meta .ops { margin-left: auto; }
+.hit-meta .ops { margin-left: auto; display: inline-flex; gap: 14px; }
+.hit-meta .ops a { color: var(--eg-primary); font-size: 13px; font-weight: 500; cursor: pointer; }
+.hit-meta .ops a:hover { color: var(--eg-primary-hover); }
+
 .pager { margin-top: 16px; justify-content: center; }
 </style>

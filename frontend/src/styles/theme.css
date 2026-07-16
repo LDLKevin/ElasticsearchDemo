@@ -1,80 +1,130 @@
-/* ===== 全域主題:長榮綠 (Evergreen Green) ===== */
+/* ===== 全域主題:深綠側邊欄工作台 (依「新介面設計方案 1a」) ===== */
 :root {
-  /* 品牌色階 */
-  --eg-green: #007a53;
-  --eg-green-dark: #006142;
-  --eg-green-deeper: #073f2d;
-  --eg-green-ink: #123f33;
-  --eg-bg: #f3f6f4;
-  --eg-card-border: #e4ebe7;
+  /* 品牌色 */
+  --eg-primary: #00785a;        /* 主色 */
+  --eg-primary-hover: #005b44;  /* 主色 hover */
+  --eg-sidebar: #0c352a;        /* 深綠側邊欄 */
+  --eg-ink: #1c2b26;            /* 主要文字 */
+  --eg-text-secondary: #52645d; /* 次要文字 */
+  --eg-text-muted: #8aa097;     /* 弱化文字 */
+  --eg-bg: #f4f6f5;             /* 頁面底色 */
+  --eg-card-border: #e2e9e5;    /* 卡片邊框 */
+  --eg-divider: #edf1ef;        /* 表格/區塊分隔線 */
+  --eg-accent-bg: #eef5f1;      /* 淺綠強調底 */
+  --eg-tag-text: #3e6b5b;       /* 標籤文字 */
+  --eg-tag-border: #d8e6df;     /* 藥丸邊框 */
+  --eg-thead-bg: #f7faf8;       /* 表頭底色 */
+  --eg-danger: #b3543e;         /* 刪除紅 */
+  --eg-danger-hover: #8f3a28;
+
+  /* 相容舊變數名(元件裡仍引用) */
+  --eg-green: var(--eg-primary);
+  --eg-green-dark: var(--eg-primary-hover);
+  --eg-green-deeper: var(--eg-sidebar);
+  --eg-green-ink: var(--eg-ink);
 
   /* 覆蓋 Element Plus 主色 */
-  --el-color-primary: var(--eg-green);
-  --el-color-primary-light-3: #4da287;
-  --el-color-primary-light-5: #80bda9;
-  --el-color-primary-light-7: #b3d7cb;
-  --el-color-primary-light-8: #cce4dd;
-  --el-color-primary-light-9: #e6f2ee;
-  --el-color-primary-dark-2: var(--eg-green-dark);
+  --el-color-primary: var(--eg-primary);
+  --el-color-primary-light-3: #339378;
+  --el-color-primary-light-5: #80bcad;
+  --el-color-primary-light-7: #b3d7ce;
+  --el-color-primary-light-8: #cce4de;
+  --el-color-primary-light-9: var(--eg-accent-bg);
+  --el-color-primary-dark-2: var(--eg-primary-hover);
+
+  --el-color-danger: var(--eg-danger);
 
   --el-border-radius-base: 8px;
   --el-border-radius-small: 6px;
-  --el-font-family: "Segoe UI", "Microsoft JhengHei", "Noto Sans TC",
-    -apple-system, "PingFang TC", sans-serif;
+  --el-font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei",
+    "Segoe UI", -apple-system, sans-serif;
 
-  --el-text-color-primary: #23312b;
-  --el-text-color-regular: #45544d;
+  --el-text-color-primary: var(--eg-ink);
+  --el-text-color-regular: var(--eg-ink);
+  --el-text-color-secondary: var(--eg-text-secondary);
+  --el-border-color: var(--eg-card-border);
+  --el-border-color-light: var(--eg-divider);
+  --el-border-color-lighter: var(--eg-divider);
 }
 
 html, body, #app { height: 100%; margin: 0; }
 body {
   font-family: var(--el-font-family);
   background: var(--eg-bg);
+  color: var(--eg-ink);
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
 }
 
-/* ===== Element Plus 元件微調 ===== */
-.el-card {
-  border-radius: 12px;
+input::placeholder { color: var(--eg-text-muted); }
+
+/* ===== 通用卡片 ===== */
+.eg-card {
+  background: #fff;
   border: 1px solid var(--eg-card-border);
-  --el-card-padding: 20px;
-}
-.el-card.is-hover-shadow:hover {
-  box-shadow: 0 6px 20px rgba(7, 63, 45, 0.1);
+  border-radius: 10px;
 }
 
+/* ===== 頁首(標題 + 副標 + 動作) ===== */
+.page-head { display: flex; align-items: center; margin-bottom: 18px; }
+.page-head .titles .t { font-size: 20px; font-weight: 700; color: var(--eg-ink); }
+.page-head .titles .s { font-size: 13px; color: var(--eg-text-secondary); margin-top: 2px; }
+.page-head .spacer { flex: 1; }
+
+/* ===== Element Plus 元件微調 ===== */
 .el-dialog { border-radius: 14px; }
-.el-dialog__title { font-weight: 600; }
+.el-dialog__title { font-weight: 700; color: var(--eg-ink); }
 
 .el-button { font-weight: 500; }
 .el-button--primary {
-  --el-button-hover-bg-color: var(--eg-green-dark);
-  --el-button-hover-border-color: var(--eg-green-dark);
+  --el-button-hover-bg-color: var(--eg-primary-hover);
+  --el-button-hover-border-color: var(--eg-primary-hover);
 }
 
 .el-table {
-  --el-table-header-bg-color: #eef4f1;
-  --el-table-header-text-color: #33544a;
-  --el-table-row-hover-bg-color: #f2f8f5;
-  --el-table-border-color: #e9efec;
+  --el-table-header-bg-color: var(--eg-thead-bg);
+  --el-table-header-text-color: var(--eg-text-secondary);
+  --el-table-row-hover-bg-color: var(--eg-thead-bg);
+  --el-table-border-color: var(--eg-divider);
+  font-size: 13px;
 }
-.el-table th.el-table__cell { font-weight: 600; }
+.el-table th.el-table__cell { font-weight: 700; font-size: 12px; }
 
-.el-pagination { --el-pagination-hover-color: var(--eg-green); }
-
-.el-tree {
-  --el-tree-node-hover-bg-color: #eef4f1;
-  background: transparent;
+.el-pagination {
+  --el-pagination-hover-color: var(--eg-primary);
+  --el-pagination-button-bg-color: #fff;
 }
-.el-tree-node.is-current > .el-tree-node__content {
-  background: var(--el-color-primary-light-9);
-  color: var(--eg-green-dark);
-  font-weight: 600;
+.el-pagination.is-background .el-pager li {
+  border: 1px solid var(--eg-card-border);
+  background: #fff;
   border-radius: 6px;
 }
-.el-tree-node__content { border-radius: 6px; }
+.el-pagination.is-background .el-pager li.is-active {
+  background: var(--eg-primary);
+  border-color: var(--eg-primary);
+}
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .btn-next {
+  border: 1px solid var(--eg-card-border);
+  background: #fff;
+  border-radius: 6px;
+}
+
+.el-tree {
+  --el-tree-node-hover-bg-color: var(--eg-accent-bg);
+  background: transparent;
+  color: var(--eg-text-secondary);
+}
+.el-tree-node__content { border-radius: 6px; height: 32px; }
+.el-tree-node.is-current > .el-tree-node__content {
+  background: var(--eg-accent-bg);
+  color: var(--eg-primary);
+  font-weight: 700;
+}
 
 .el-upload-dragger { border-radius: 10px; }
+
+.el-input__wrapper, .el-select__wrapper { border-radius: 8px; }
 
 /* 捲軸 */
 ::-webkit-scrollbar { width: 10px; height: 10px; }

@@ -60,7 +60,7 @@ async function doLogin() {
 .login-wrap {
   position: relative; width: 100%; height: 100vh; overflow: hidden;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--eg-green-deeper) 0%, var(--eg-green-dark) 50%, var(--eg-green) 100%);
+  background: linear-gradient(135deg, #082419 0%, var(--eg-sidebar) 55%, #14523f 100%);
 }
 
 /* 背景裝飾圓 */
@@ -85,12 +85,12 @@ async function doLogin() {
   width: 56px; height: 56px; margin: 0 auto 14px;
   border-radius: 14px;
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(135deg, var(--eg-green) 0%, var(--eg-green-dark) 100%);
+  background: linear-gradient(135deg, var(--eg-primary) 0%, var(--eg-sidebar) 100%);
   color: #fff;
-  box-shadow: 0 8px 18px rgba(0, 122, 83, 0.35);
+  box-shadow: 0 8px 18px rgba(0, 120, 90, 0.35);
 }
-.brand h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--eg-green-ink); letter-spacing: 2px; }
-.brand p { margin: 4px 0 0; font-size: 12px; color: #8aa79b; letter-spacing: 1px; }
+.brand h1 { margin: 0; font-size: 20px; font-weight: 700; color: var(--eg-ink); letter-spacing: 2px; }
+.brand p { margin: 4px 0 0; font-size: 12px; color: var(--eg-text-muted); letter-spacing: 3px; }
 
 .w100 { width: 100%; margin-top: 4px; }
 </style>

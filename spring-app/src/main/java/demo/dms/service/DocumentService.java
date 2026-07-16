@@ -27,7 +27,10 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -58,6 +61,21 @@ public class DocumentService {
 
     /** 檔案內容 + metadata，供下載/預覽串流。 */
     public record FileContent(InputStream stream, String filename, String mime, Long sizeBytes) {}
+
+    /** 首頁統計卡片與分類文件數。 */
+    public StatsDto stats() {
+        Instant weekStart = LocalDate.now(ZoneId.systemDefault())
+                .with(DayOfWeek.MONDAY).atStartOfDay(ZoneId.systemDefault()).toInstant();
+        Map<String, Long> categoryCounts = new LinkedHashMap<>();
+        for (Object[] row : documents.countByCategory(Document.Status.ACTIVE)) {
+            categoryCounts.put(row[0] == null ? "" : (String) row[0], (Long) row[1]);
+        }
+        return new StatsDto(
+                documents.countByStatus(Document.Status.ACTIVE),
+                documents.countByStatusAndCreatedAtGreaterThanEqual(Document.Status.ACTIVE, weekStart),
+                documents.countByStatusAndIndexStatus(Document.Status.ACTIVE, Document.IndexStatus.PENDING),
+                categoryCounts);
+    }
 
     @Transactional
     public DocumentDto upload(MultipartFile file, String categoryId, List<String> tagNames, String userId)

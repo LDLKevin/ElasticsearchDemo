@@ -8,6 +8,8 @@ export const listDocuments = (params) =>
 
 export const getDocument = (id) => http.get(`/documents/${id}`).then((r) => r.data)
 
+export const getDocStats = () => http.get('/documents/stats').then((r) => r.data)
+
 export const uploadDocument = (file, categoryId, tags) => {
   const form = new FormData()
   form.append('file', file)

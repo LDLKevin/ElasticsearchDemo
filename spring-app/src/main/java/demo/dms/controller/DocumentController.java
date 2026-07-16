@@ -3,6 +3,7 @@ package demo.dms.controller;
 import demo.dms.dto.Dtos.DocumentDetailDto;
 import demo.dms.dto.Dtos.DocumentDto;
 import demo.dms.dto.Dtos.PageDto;
+import demo.dms.dto.Dtos.StatsDto;
 import demo.dms.service.DocumentService;
 import demo.dms.service.DocumentService.FileContent;
 import org.springframework.core.io.InputStreamResource;
@@ -43,6 +44,11 @@ public class DocumentController {
                               @RequestParam(required = false) List<String> tags,
                               Authentication auth) throws IOException {
         return documentService.upload(file, categoryId, tags, auth.getName());
+    }
+
+    @GetMapping("/stats")
+    public StatsDto stats() {
+        return documentService.stats();
     }
 
     @GetMapping("/{id}")
